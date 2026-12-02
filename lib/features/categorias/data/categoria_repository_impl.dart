@@ -1,4 +1,5 @@
 import 'package:koru_finance/core/database/daos/categorias_dao.dart';
+import 'package:koru_finance/core/exceptions/app_exception.dart';
 import 'package:koru_finance/features/categorias/data/categoria_mapper.dart';
 import 'package:koru_finance/features/categorias/domain/categoria.dart';
 import 'package:koru_finance/features/categorias/domain/categoria_repository.dart';
@@ -31,5 +32,28 @@ class CategoriaRepositoryImpl extends CategoriaRepository {
     return _dao.watchAtivas().map(
       (categorias) => categorias.map((e) => e.toDomain()).toList(),
     );
+  }
+
+  @override
+  Future<Categoria?> buscarPorId(int id) async {
+    final data = await _dao.buscarPorId(id);
+
+    return data?.toDomain();
+  }
+
+  @override
+  Future<void> excluir(int id) async {
+    final data = await _dao.buscarPorId(id);
+
+    if (data == null) {
+      throw NotFoundException('Categoria não encontrada.');
+    }
+    await _dao.desativar(data.id);
+  }
+
+  @override
+  Future<void> atualizarStatus(int id) {
+    // TODO: implement atualizarStatus
+    throw UnimplementedError();
   }
 }

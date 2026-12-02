@@ -4,4 +4,10 @@ abstract class CategoriaRepository {
   Future<int> salvar(Categoria entidade);
 
   Stream<List<Categoria>> watchAtivas();
+
+  Future<Categoria?> buscarPorId(int id);
+
+  Future<void> atualizarStatus(int id);
+
+  Future<void> excluir(int id);
 }

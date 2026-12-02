@@ -2,27 +2,22 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:koru_finance/app/theme/app_colors.dart';
 import 'package:koru_finance/features/categorias/application/categoria_providers.dart';
-import 'package:koru_finance/presentation/pages/categorias/widgets/categoria_card.dart';
-import 'package:koru_finance/presentation/pages/categorias/widgets/categoria_segmented_control.dart';
-import 'package:koru_finance/presentation/pages/categorias/categorias_constants.dart';
-import 'package:koru_finance/presentation/shared/custom_app_bar.dart';
-import 'package:koru_finance/presentation/shared/dashed_border.dart';
-import 'package:koru_finance/presentation/shared/enums/tipo_lancamento.dart';
+import 'package:koru_finance/features/categorias/presentation/widgets/categoria_bottom_sheet.dart';
+import 'package:koru_finance/features/categorias/presentation/widgets/categoria_card.dart';
+import 'package:koru_finance/features/categorias/presentation/widgets/categoria_segmented_control.dart';
+import 'package:koru_finance/features/categorias/presentation/constants/categorias_constants.dart';
+import 'package:koru_finance/shared/custom_app_bar.dart';
+import 'package:koru_finance/shared/dashed_border.dart';
+import 'package:koru_finance/shared/enums/tipo_lancamento.dart';
 
 class CategoriasPage extends ConsumerWidget {
   const CategoriasPage({super.key});
 
   Widget _gridCategorias(List<IconeOpcao> itens, bool isDespesa) {
-    final subtituloCard = isDespesa ? 'Despesa' : 'Receita';
-
-    return GridView.builder(
+    return ListView.separated(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
-      gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-        crossAxisCount: 3,
-        mainAxisSpacing: 9,
-        crossAxisSpacing: 9,
-      ),
+      separatorBuilder: (context, index) => const SizedBox(height: 8),
       itemCount: itens.length,
       itemBuilder: (context, index) {
         final item = itens[index];
@@ -31,7 +26,7 @@ class CategoriasPage extends ConsumerWidget {
           isDespesa: isDespesa,
           title: item.semanticLabel ?? '',
           icone: item.icon,
-          subtitle: subtituloCard,
+          onTap: null,
         );
       },
     );
@@ -39,7 +34,7 @@ class CategoriasPage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final tipoSelecionado = ref.watch(tipoLancamentoProvider);
+    final tipoSelecionado = ref.watch(tipoLancamentoControllerProvider);
 
     final isDespesa = tipoSelecionado == TipoLancamento.despesa;
 
@@ -48,7 +43,7 @@ class CategoriasPage extends ConsumerWidget {
         : opcoesIconeCategoriaReceitas;
 
     final categoriasAsync = ref.watch(
-      categoriasPersonalidasProvider(tipoSelecionado),
+      categoriasPersonalizadasProvider(tipoSelecionado),
     );
 
     return Scaffold(
@@ -61,7 +56,7 @@ class CategoriasPage extends ConsumerWidget {
           top: 22,
           right: 20,
           left: 20,
-          bottom: 112,
+          bottom: 96,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -69,11 +64,70 @@ class CategoriasPage extends ConsumerWidget {
             CategoriaSegmentedControl(
               selectedValue: tipoSelecionado,
               onChanged: (value) {
-                ref.read(tipoLancamentoProvider.notifier).state = value;
+                ref
+                    .read(tipoLancamentoControllerProvider.notifier)
+                    .setTipo(value);
               },
             ),
 
             const SizedBox(height: 20),
+
+            const Text('Suas Categorias'),
+
+            const SizedBox(height: 9),
+
+            categoriasAsync.when(
+              loading: () => const Padding(
+                padding: EdgeInsets.symmetric(vertical: 16),
+                child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
+              ),
+              error: (_, _) => const _CategoriaVazia(),
+              data: (categorias) {
+                if (categorias.isEmpty) {
+                  return const _CategoriaVazia();
+                }
+
+                final iconeResolvido = resolverIconeCategoria;
+
+                return ListView.separated(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  separatorBuilder: (context, index) =>
+                      const SizedBox(height: 8),
+                  itemCount: categorias.length,
+                  itemBuilder: (context, index) {
+                    final categoria = categorias[index];
+                    final iconData = iconeResolvido(categoria.icone);
+
+                    return CategoriaCard(
+                      isDespesa: isDespesa,
+                      title: categoria.nome,
+                      icone: iconData,
+                      onTap: () {
+                        showModalBottomSheet(
+                          context: context,
+                          showDragHandle: true,
+                          useSafeArea: true,
+                          backgroundColor: Colors.white,
+                          useRootNavigator: false,
+                          builder: (context) {
+                            return CategoriaBottomSheet(
+                              categoriaId: categoria.id!,
+                              inicialCategoria: categoria,
+                              icone: iconData,
+                              subTitulo:
+                                  'Categoria personalizada · ${isDespesa ? 'Despesa' : 'Receita'}',
+                            );
+                          },
+                        );
+                      },
+                    );
+                  },
+                );
+              },
+            ),
+
+            const SizedBox(height: 21),
 
             Text('Categorias de ${tipoSelecionado.label.toLowerCase()}'),
 
@@ -87,45 +141,6 @@ class CategoriasPage extends ConsumerWidget {
             const SizedBox(height: 9),
 
             _gridCategorias(itens, isDespesa),
-
-            const SizedBox(height: 21),
-
-            const Text('Suas Categorias'),
-
-            const SizedBox(height: 9),
-
-            categoriasAsync.when(
-              loading: () => const Padding(
-                padding: EdgeInsets.symmetric(vertical: 16),
-                child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
-              ),
-              error: (_, __) => const _CategoriaVazia(),
-              data: (categorias) {
-                if (categorias.isEmpty) {
-                  return const _CategoriaVazia();
-                }
-
-                return GridView.builder(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                    crossAxisCount: 3,
-                    mainAxisSpacing: 9,
-                    crossAxisSpacing: 9,
-                  ),
-                  itemCount: categorias.length,
-                  itemBuilder: (context, index) {
-                    final categoria = categorias[index];
-                    return CategoriaCard(
-                      isDespesa: isDespesa,
-                      title: categoria.nome,
-                      icone: resolverIconeCategoria(categoria.icone),
-                      subtitle: isDespesa ? 'Despesa' : 'Receita',
-                    );
-                  },
-                );
-              },
-            ),
           ],
         ),
       ),

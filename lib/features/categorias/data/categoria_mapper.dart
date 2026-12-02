@@ -9,7 +9,7 @@ extension CategoriaMapper on CategoriasTableData {
       tipo: tipo,
       icone: icone,
       ativa: ativa,
-      criadoEm: criadoEm
+      criadoEm: criadoEm,
     );
   }
 }

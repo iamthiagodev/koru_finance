@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:koru_finance/app/theme/app_colors.dart';
-import 'package:koru_finance/presentation/pages/categorias/categorias_constants.dart';
+import 'package:koru_finance/features/categorias/presentation/constants/categorias_constants.dart';
 
 class IconeSeletorGrid extends StatelessWidget {
   final List<IconeOpcao> opcoes;
@@ -49,7 +49,6 @@ class IconeSeletorGrid extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: () {
-              debugPrint('Ícone selecionado: ${item.key}');
               onSelected(item.key);
             },
             child: Center(

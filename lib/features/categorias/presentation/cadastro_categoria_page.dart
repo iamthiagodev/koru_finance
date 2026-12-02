@@ -3,15 +3,15 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:koru_finance/app/theme/app_colors.dart';
 import 'package:koru_finance/features/categorias/application/categoria_providers.dart';
-import 'package:koru_finance/presentation/pages/categorias/cadastro_categoria_notifier.dart';
-import 'package:koru_finance/presentation/pages/categorias/categorias_constants.dart';
-import 'package:koru_finance/presentation/pages/categorias/widgets/icone_seletor_grid.dart';
-import 'package:koru_finance/presentation/shared/button_action.dart';
-import 'package:koru_finance/presentation/shared/custom_app_bar.dart';
-import 'package:koru_finance/presentation/shared/custom_choice_chip.dart';
-import 'package:koru_finance/presentation/shared/custom_text_field.dart';
-import 'package:koru_finance/presentation/shared/enums/tipo_lancamento.dart';
-import 'package:koru_finance/presentation/shared/show_snackbar.dart';
+import 'package:koru_finance/features/categorias/presentation/controllers/cadastro_categoria_controller.dart';
+import 'package:koru_finance/features/categorias/presentation/constants/categorias_constants.dart';
+import 'package:koru_finance/features/categorias/presentation/widgets/icone_seletor_grid.dart';
+import 'package:koru_finance/shared/button_action.dart';
+import 'package:koru_finance/shared/custom_app_bar.dart';
+import 'package:koru_finance/shared/custom_choice_chip.dart';
+import 'package:koru_finance/shared/custom_text_field.dart';
+import 'package:koru_finance/shared/enums/tipo_lancamento.dart';
+import 'package:koru_finance/shared/show_snackbar.dart';
 
 class CadastroCategoria extends ConsumerStatefulWidget {
   final int? id;
@@ -22,16 +22,6 @@ class CadastroCategoria extends ConsumerStatefulWidget {
 }
 
 class _CadastroCategoriaState extends ConsumerState<CadastroCategoria> {
-  TipoLancamento _tipoSelecionado = TipoLancamento.despesa;
-  String _iconeKey = '';
-
-  bool _salvando = false;
-
-  bool get _podeSalvar =>
-      !_salvando &&
-      _nomeCategoriaCtrl.text.trim().isNotEmpty &&
-      _iconeKey.trim().isNotEmpty;
-
   final TextEditingController _nomeCategoriaCtrl = TextEditingController();
 
   @override
@@ -40,52 +30,11 @@ class _CadastroCategoriaState extends ConsumerState<CadastroCategoria> {
     super.initState();
   }
 
-  Future<void> _salvar() async {
-    if (mounted) {
-      setState(() {
-        _salvando = true;
-      });
-    }
-
-    final nome = _nomeCategoriaCtrl.text.trim();
-    debugPrint('Ícone enviado para salvar: $_iconeKey');
-
-    try {
-      await ref
-          .read(cadastroCategoriaProvider.notifier)
-          .salvarCategoria(
-            id: widget.id,
-            nome: nome,
-            tipo: _tipoSelecionado,
-            icone: _iconeKey,
-          );
-
-      if (!mounted) return;
-
-      final resultado = ref.read(cadastroCategoriaProvider);
-
-      if (resultado.hasError) {
-        showSnackBar('Não foi possível salvar a categoria', context);
-        return;
-      }
-
-      if (_tipoSelecionado == TipoLancamento.receita) {
-        ref.read(tipoLancamentoProvider.notifier).state =
-            TipoLancamento.receita;
-      }
-
-      context.pop(true);
-      showSnackBar('Categoria salva com sucesso.', context);
-    } finally {
-      setState(() {
-        _salvando = false;
-      });
-    }
-  }
-
   void _onNomeChanged() {
     if (mounted) {
-      setState(() {});
+      ref
+          .read(cadastroCategoriaControllerProvider(id: widget.id).notifier)
+          .alterarNome(_nomeCategoriaCtrl.text);
     }
   }
 
@@ -98,8 +47,54 @@ class _CadastroCategoriaState extends ConsumerState<CadastroCategoria> {
 
   @override
   Widget build(BuildContext context) {
+    final state = ref.watch(cadastroCategoriaControllerProvider(id: widget.id));
+
     final bool isNovo = widget.id == null;
-    final bool isDespesa = _tipoSelecionado == TipoLancamento.despesa;
+    final bool isDespesa = state.tipo == TipoLancamento.despesa;
+
+    ref.listen(cadastroCategoriaControllerProvider(id: widget.id), (
+      prev,
+      next,
+    ) {
+      if (!mounted) return;
+
+      if (next.nome.isNotEmpty &&
+          _nomeCategoriaCtrl.text.isEmpty &&
+          _nomeCategoriaCtrl.text != next.nome) {
+        _nomeCategoriaCtrl.value = TextEditingValue(
+          text: next.nome,
+          selection: TextSelection.collapsed(offset: next.nome.length),
+        );
+      }
+
+      final erroMsg = next.erroMensagem;
+      final deuErro = erroMsg != null;
+      final salvando = next.salvando;
+
+      if (deuErro && !salvando && erroMsg != prev?.erroMensagem) {
+        showSnackBar(erroMsg, context);
+      }
+
+      final sucesso =
+          next.salvoComSucesso &&
+          !(prev?.salvoComSucesso ?? false) &&
+          !deuErro &&
+          !salvando;
+
+      if (sucesso) {
+        if (next.tipo == TipoLancamento.receita) {
+          ref
+              .read(tipoLancamentoControllerProvider.notifier)
+              .setTipo(TipoLancamento.receita);
+        }
+
+        context.pop(true);
+      }
+    });
+
+    final controller = ref.read(
+      cadastroCategoriaControllerProvider(id: widget.id).notifier,
+    );
 
     return Scaffold(
       resizeToAvoidBottomInset: true,
@@ -120,52 +115,34 @@ class _CadastroCategoriaState extends ConsumerState<CadastroCategoria> {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               _textLabel('Tipo'),
-
               const SizedBox(height: 16),
 
               _TipoSeletor(
-                tipoSelecionado: _tipoSelecionado,
-                onChanged: (novoTipo) {
-                  setState(() {
-                    _tipoSelecionado = novoTipo;
-                    _iconeKey = '';
-                  });
-                },
+                tipoSelecionado: state.tipo,
+                onChanged: controller.alterarTipo,
               ),
-
               const SizedBox(height: 16),
 
               _textLabel('Nome da Categoria'),
-
               const SizedBox(height: 16),
 
               CustomTextField(
                 controller: _nomeCategoriaCtrl,
                 hintText: 'Ex.: Pets',
               ),
-
               const SizedBox(height: 16),
 
               _textLabel('Escolha um ícone'),
-
               const SizedBox(height: 16),
 
               IconeSeletorGrid(
-                selectedKey: _iconeKey,
+                selectedKey: state.iconeKey,
                 opcoes:
                     (isDespesa
-                            ? opcoesIconeCategoriaDespesa.getRange(0, 8)
-                            : opcoesIconeCategoriaReceitas.getRange(0, 3))
+                            ? opcoesIconeCategoriaDespesa
+                            : opcoesIconeCategoriaReceitas)
                         .toList(),
-                onSelected: (valueKey) {
-                  debugPrint('Valor recebido: $valueKey');
-
-                  setState(() {
-                    _iconeKey = valueKey;
-                  });
-
-                  debugPrint('Estado atualizado: $_iconeKey');
-                },
+                onSelected: controller.selecionarIcone,
                 activeColor: isDespesa ? AppColors.red : AppColors.greennDark,
                 activeBackgroundColor: isDespesa
                     ? AppColors.redLight
@@ -183,7 +160,7 @@ class _CadastroCategoriaState extends ConsumerState<CadastroCategoria> {
             width: double.infinity,
             height: 48,
             child: ButtonAction(
-              onSalvar: _podeSalvar ? _salvar : null,
+              onSalvar: state.podeSalvar ? controller.salvarCategoria : null,
               bgColor: isDespesa ? AppColors.red : AppColors.green,
               texto: isNovo ? 'Salvar categoria' : 'Salvar alterações',
             ),

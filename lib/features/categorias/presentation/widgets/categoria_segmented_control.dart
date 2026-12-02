@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:koru_finance/app/theme/app_colors.dart';
-import 'package:koru_finance/presentation/shared/enums/tipo_lancamento.dart';
+import 'package:koru_finance/shared/enums/tipo_lancamento.dart';
 
 class CategoriaSegmentedControl extends StatelessWidget {
   final TipoLancamento selectedValue;

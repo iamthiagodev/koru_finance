@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:koru_finance/app/routes_name.dart';
+import 'package:koru_finance/shared/show_snackbar.dart';
 import 'package:lucide_icons/lucide_icons.dart';
 
 class AppBottomNavigationBar extends StatelessWidget {
@@ -17,9 +19,15 @@ class AppBottomNavigationBar extends StatelessWidget {
     );
   }
 
-  void _aoClicarBotao(BuildContext context, int index) {
+  void _aoClicarBotao(BuildContext context, int index) async {
     if (index == 3) {
-      context.pushNamed('cadastroCategoria');
+      final salvou = await context.pushNamed<bool>(AppRotas.cadastroCategoria);
+
+      if (!context.mounted) return;
+
+      if (salvou == true) {
+        showSnackBar('Categoria salva com sucesso.', context);
+      }
     }
   }
 
