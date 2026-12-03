@@ -72,9 +72,19 @@ class CategoriasDao extends DatabaseAccessor<AppDatabase>
     );
   }
 
+  Future<int> deletar(int id) {
+    return (delete(categoriasTable)..where((t) => t.id.equals(id))).go();
+  }
+
   Future<int> desativar(int id) {
     return (update(categoriasTable)..where((t) => t.id.equals(id))).write(
       const CategoriasTableCompanion(ativa: Value(false)),
+    );
+  }
+
+  Future<int> ativar(int id) {
+    return (update(categoriasTable)..where((t) => t.id.equals(id))).write(
+      const CategoriasTableCompanion(ativa: Value(true)),
     );
   }
 }

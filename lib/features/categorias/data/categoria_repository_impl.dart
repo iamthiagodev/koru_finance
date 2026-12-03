@@ -48,12 +48,21 @@ class CategoriaRepositoryImpl extends CategoriaRepository {
     if (data == null) {
       throw NotFoundException('Categoria não encontrada.');
     }
-    await _dao.desativar(data.id);
+    await _dao.deletar(data.id);
   }
 
   @override
-  Future<void> atualizarStatus(int id) {
-    // TODO: implement atualizarStatus
-    throw UnimplementedError();
+  Future<void> atualizarStatus(int id, bool ativa) async {
+    final data = await _dao.buscarPorId(id);
+
+    if (data == null) {
+      throw NotFoundException('Categoria não encontrada.');
+    }
+
+    if (ativa) {
+      await _dao.ativar(id);
+    } else {
+      await _dao.desativar(id);
+    }
   }
 }

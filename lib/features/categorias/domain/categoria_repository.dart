@@ -7,7 +7,7 @@ abstract class CategoriaRepository {
 
   Future<Categoria?> buscarPorId(int id);
 
-  Future<void> atualizarStatus(int id);
+  Future<void> atualizarStatus(int id, bool ativa);
 
   Future<void> excluir(int id);
 }
