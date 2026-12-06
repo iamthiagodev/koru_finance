@@ -53,13 +53,13 @@ class CategoriaRepositoryImpl extends CategoriaRepository {
   @override
   Future<void> ativar(int id) async {
     final data = await _buscarCategoriaData(id);
-    await _dao.atualizarStatus(data.id, true);
+    await _dao.ativar(data.id);
   }
 
   @override
   Future<void> desativar(int id) async {
     final data = await _buscarCategoriaData(id);
-    await _dao.atualizarStatus(data.id, false);
+    await _dao.desativar(data.id);
   }
 
   Future<CategoriasTableData> _buscarCategoriaData(int id) async {
