@@ -1,4 +1,5 @@
 import 'package:koru_finance/core/database/daos/categorias_dao.dart';
+import 'package:koru_finance/core/database/database.dart';
 import 'package:koru_finance/core/exceptions/app_exception.dart';
 import 'package:koru_finance/features/categorias/data/categoria_mapper.dart';
 import 'package:koru_finance/features/categorias/domain/categoria.dart';
@@ -16,6 +17,7 @@ class CategoriaRepositoryImpl extends CategoriaRepository {
         nome: entidade.nome,
         tipo: entidade.tipo,
         icone: entidade.icone,
+        cor: entidade.cor.toString(),
       );
     }
 
@@ -24,14 +26,15 @@ class CategoriaRepositoryImpl extends CategoriaRepository {
       nome: entidade.nome,
       tipo: entidade.tipo,
       icone: entidade.icone,
+      cor: entidade.cor.toString(),
     );
   }
 
   @override
-  Stream<List<Categoria>> watchAtivas() {
-    return _dao.watchAtivas().map(
-      (categorias) => categorias.map((e) => e.toDomain()).toList(),
-    );
+  Stream<List<Categoria>> watchPesquisarAtivas(String termo) {
+    return _dao
+        .watchPesquisarAtivas(termo: termo)
+        .map((categorias) => categorias.map((e) => e.toDomain()).toList());
   }
 
   @override
@@ -43,17 +46,29 @@ class CategoriaRepositoryImpl extends CategoriaRepository {
 
   @override
   Future<void> excluir(int id) async {
+    final data = await _buscarCategoriaData(id);
+    await _dao.deletar(data.id);
+  }
+
+  @override
+  Future<void> ativar(int id) async {
+    final data = await _buscarCategoriaData(id);
+    await _dao.atualizarStatus(data.id, true);
+  }
+
+  @override
+  Future<void> desativar(int id) async {
+    final data = await _buscarCategoriaData(id);
+    await _dao.atualizarStatus(data.id, false);
+  }
+
+  Future<CategoriasTableData> _buscarCategoriaData(int id) async {
     final data = await _dao.buscarPorId(id);
 
     if (data == null) {
       throw NotFoundException('Categoria não encontrada.');
     }
-    await _dao.desativar(data.id);
-  }
 
-  @override
-  Future<void> atualizarStatus(int id) {
-    // TODO: implement atualizarStatus
-    throw UnimplementedError();
+    return data;
   }
 }

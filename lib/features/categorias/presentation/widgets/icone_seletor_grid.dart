@@ -19,7 +19,7 @@ class IconeSeletorGrid extends StatelessWidget {
     required this.activeColor,
     required this.activeBackgroundColor,
     required this.activeBorderColor,
-    this.crossAxisCount = 4,
+    this.crossAxisCount = 6,
   });
 
   @override
@@ -44,6 +44,7 @@ class IconeSeletorGrid extends StatelessWidget {
             borderRadius: BorderRadiusGeometry.circular(11),
             side: BorderSide(
               color: isSelected ? activeBorderColor : AppColors.border,
+              width: isSelected ? 2 : 1,
             ),
           ),
           clipBehavior: Clip.antiAlias,

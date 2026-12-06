@@ -40,6 +40,7 @@ void showSnackBar(
     ..showSnackBar(
       SnackBar(
         backgroundColor: background,
+        dismissDirection: DismissDirection.horizontal,
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
         duration: const Duration(seconds: 4),

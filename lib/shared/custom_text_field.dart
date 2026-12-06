@@ -4,7 +4,13 @@ import 'package:koru_finance/app/theme/app_colors.dart';
 class CustomTextField extends StatefulWidget {
   final TextEditingController? controller;
   final String? hintText;
-  const CustomTextField({super.key, required this.controller, this.hintText});
+  final TextCapitalization textCapitalization;
+  const CustomTextField({
+    super.key,
+    required this.controller,
+    this.hintText,
+    this.textCapitalization = TextCapitalization.sentences,
+  });
 
   @override
   State<CustomTextField> createState() => _CustomTextFieldState();
@@ -60,7 +66,7 @@ class _CustomTextFieldState extends State<CustomTextField> {
         style: const TextStyle(fontSize: 12),
         controller: widget.controller,
         focusNode: _focusNode,
-        textCapitalization: TextCapitalization.sentences,
+        textCapitalization: widget.textCapitalization,
         decoration: InputDecoration(hintText: widget.hintText),
       ),
     );

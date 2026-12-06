@@ -4,8 +4,8 @@ class Categoria {
   final String? icone;
   final String tipo;
   final String? criadoEm;
+  final int? cor;
   final bool ativa;
-  final bool possuiLancamentos;
 
   Categoria({
     this.id,
@@ -13,7 +13,7 @@ class Categoria {
     required this.tipo,
     this.criadoEm,
     this.icone,
-    this.possuiLancamentos = false,
+    this.cor,
     this.ativa = true,
   });
 }

@@ -65,7 +65,10 @@ class CustomChoiceChip extends StatelessWidget {
         selectedColor: selectedColor,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadiusGeometry.circular(11),
-          side: BorderSide(color: effectiveBorderColor),
+          side: BorderSide(
+            color: effectiveBorderColor,
+            width: isSelected ? 2 : 1,
+          ),
         ),
       ),
     );

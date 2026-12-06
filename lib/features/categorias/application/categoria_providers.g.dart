@@ -110,10 +110,10 @@ abstract class _$TipoLancamentoController extends $Notifier<TipoLancamento> {
   }
 }
 
-@ProviderFor(categoriasPersonalizadas)
-final categoriasPersonalizadasProvider = CategoriasPersonalizadasFamily._();
+@ProviderFor(categoriasFiltradas)
+final categoriasFiltradasProvider = CategoriasFiltradasFamily._();
 
-final class CategoriasPersonalizadasProvider
+final class CategoriasFiltradasProvider
     extends
         $FunctionalProvider<
           AsyncValue<List<Categoria>>,
@@ -121,23 +121,23 @@ final class CategoriasPersonalizadasProvider
           Stream<List<Categoria>>
         >
     with $FutureModifier<List<Categoria>>, $StreamProvider<List<Categoria>> {
-  CategoriasPersonalizadasProvider._({
-    required CategoriasPersonalizadasFamily super.from,
+  CategoriasFiltradasProvider._({
+    required CategoriasFiltradasFamily super.from,
     required TipoLancamento super.argument,
   }) : super(
          retry: null,
-         name: r'categoriasPersonalizadasProvider',
+         name: r'categoriasFiltradasProvider',
          isAutoDispose: true,
          dependencies: null,
          $allTransitiveDependencies: null,
        );
 
   @override
-  String debugGetCreateSourceHash() => _$categoriasPersonalizadasHash();
+  String debugGetCreateSourceHash() => _$categoriasFiltradasHash();
 
   @override
   String toString() {
-    return r'categoriasPersonalizadasProvider'
+    return r'categoriasFiltradasProvider'
         ''
         '($argument)';
   }
@@ -151,13 +151,12 @@ final class CategoriasPersonalizadasProvider
   @override
   Stream<List<Categoria>> create(Ref ref) {
     final argument = this.argument as TipoLancamento;
-    return categoriasPersonalizadas(ref, argument);
+    return categoriasFiltradas(ref, tipo: argument);
   }
 
   @override
   bool operator ==(Object other) {
-    return other is CategoriasPersonalizadasProvider &&
-        other.argument == argument;
+    return other is CategoriasFiltradasProvider && other.argument == argument;
   }
 
   @override
@@ -166,23 +165,23 @@ final class CategoriasPersonalizadasProvider
   }
 }
 
-String _$categoriasPersonalizadasHash() =>
-    r'8198999b63c6ceb82fecaebbd8be1c674eddcb0d';
+String _$categoriasFiltradasHash() =>
+    r'd2052b6964ee885f574a1dcdac3790f7d56a17ab';
 
-final class CategoriasPersonalizadasFamily extends $Family
+final class CategoriasFiltradasFamily extends $Family
     with $FunctionalFamilyOverride<Stream<List<Categoria>>, TipoLancamento> {
-  CategoriasPersonalizadasFamily._()
+  CategoriasFiltradasFamily._()
     : super(
         retry: null,
-        name: r'categoriasPersonalizadasProvider',
+        name: r'categoriasFiltradasProvider',
         dependencies: null,
         $allTransitiveDependencies: null,
         isAutoDispose: true,
       );
 
-  CategoriasPersonalizadasProvider call(TipoLancamento tipo) =>
-      CategoriasPersonalizadasProvider._(argument: tipo, from: this);
+  CategoriasFiltradasProvider call({required TipoLancamento tipo}) =>
+      CategoriasFiltradasProvider._(argument: tipo, from: this);
 
   @override
-  String toString() => r'categoriasPersonalizadasProvider';
+  String toString() => r'categoriasFiltradasProvider';
 }

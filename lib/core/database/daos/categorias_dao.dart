@@ -1,14 +1,15 @@
 import 'package:drift/drift.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:koru_finance/core/database/database.dart';
 import 'package:koru_finance/core/database/tables/categorias_table.dart';
+import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'categorias_dao.g.dart';
 
-final categoriasDaoProvider = Provider<CategoriasDao>((ref) {
+@riverpod
+CategoriasDao categoriasDao(Ref ref) {
   final database = ref.watch(databaseProvider);
   return CategoriasDao(database);
-});
+}
 
 @DriftAccessor(tables: [CategoriasTable])
 class CategoriasDao extends DatabaseAccessor<AppDatabase>
@@ -26,11 +27,18 @@ class CategoriasDao extends DatabaseAccessor<AppDatabase>
         .get();
   }
 
-  Stream<List<CategoriasTableData>> watchAtivas() {
-    return (select(categoriasTable)
-          ..where((t) => t.ativa.equals(true))
-          ..orderBy([(t) => OrderingTerm.asc(t.nome)]))
-        .watch();
+  Stream<List<CategoriasTableData>> watchPesquisarAtivas({
+    required String termo,
+  }) {
+    final query = select(categoriasTable)..where((t) => t.ativa.equals(true));
+
+    if (termo.isNotEmpty) {
+      query.where((t) => t.nome.like('%${termo.trim()}%'));
+    }
+
+    query.orderBy([(t) => OrderingTerm.asc(t.nome)]);
+
+    return query.watch();
   }
 
   Future<CategoriasTableData?> buscarPorId(int id) {
@@ -72,9 +80,13 @@ class CategoriasDao extends DatabaseAccessor<AppDatabase>
     );
   }
 
-  Future<int> desativar(int id) {
+  Future<void> deletar(int id) {
+    return (delete(categoriasTable)..where((t) => t.id.equals(id))).go();
+  }
+
+  Future<int> atualizarStatus(int id, bool status) {
     return (update(categoriasTable)..where((t) => t.id.equals(id))).write(
-      const CategoriasTableCompanion(ativa: Value(false)),
+      CategoriasTableCompanion(ativa: Value(status)),
     );
   }
 }

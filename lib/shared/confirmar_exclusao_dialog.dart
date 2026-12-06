@@ -5,7 +5,12 @@ import 'package:koru_finance/shared/button_action.dart';
 
 class ConfirmarExclusaoDialog extends StatelessWidget {
   final String nome;
-  const ConfirmarExclusaoDialog({super.key, required this.nome});
+  final bool possuiLancamentos;
+  const ConfirmarExclusaoDialog({
+    super.key,
+    required this.nome,
+    required this.possuiLancamentos,
+  });
 
   @override
   Widget build(BuildContext context) {

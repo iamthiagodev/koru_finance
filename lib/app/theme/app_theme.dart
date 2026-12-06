@@ -9,12 +9,12 @@ class AppTheme {
       fontFamily: 'Roboto',
       colorScheme:
           ColorScheme.fromSeed(
-            seedColor: AppColors.green,
+            seedColor: AppColors.primary,
             brightness: Brightness.light,
           ).copyWith(
-            primary: AppColors.green,
-            secondary: AppColors.bg,
-            surface: AppColors.surface,
+            primary: AppColors.primary,
+            secondary: AppColors.primaryMedium,
+            surface: AppColors.primarySoft,
             error: AppColors.red,
           ),
       scaffoldBackgroundColor: AppColors.bg,
@@ -83,7 +83,6 @@ class AppTheme {
         }),
       ),
 
-
       elevatedButtonTheme: ElevatedButtonThemeData(
         style: ElevatedButton.styleFrom(
           backgroundColor: AppColors.green,
@@ -130,7 +129,7 @@ class AppTheme {
         style: IconButton.styleFrom(iconSize: 20),
       ),
 
-      iconTheme: const IconThemeData(size: 20, color: AppColors.greennDark),
+      iconTheme: const IconThemeData(size: 20, color: AppColors.primaryDark),
     );
   }
 }

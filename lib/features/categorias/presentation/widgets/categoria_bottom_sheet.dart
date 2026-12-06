@@ -5,6 +5,7 @@ import 'package:koru_finance/app/routes_name.dart';
 import 'package:koru_finance/app/theme/app_colors.dart';
 import 'package:koru_finance/features/categorias/application/categoria_providers.dart';
 import 'package:koru_finance/features/categorias/domain/categoria.dart';
+import 'package:koru_finance/features/lancamentos/application/lancamento_providers.dart';
 import 'package:koru_finance/shared/confirmar_exclusao_dialog.dart';
 import 'package:koru_finance/shared/enums/tipo_lancamento.dart';
 import 'package:koru_finance/shared/show_snackbar.dart';
@@ -23,14 +24,73 @@ class CategoriaBottomSheet extends ConsumerWidget {
     required this.icone,
   });
 
+  Future<void> _solicitarExclusao(
+    BuildContext context,
+    WidgetRef ref,
+    Categoria categoria,
+  ) async {
+    final id = categoria.id;
+
+    if (id == null) return;
+
+    try {
+      final repository = ref.read(categoriasRepositoryProvider);
+
+      final possuiLancamentos = await ref.read(
+        lancamentoPossuiCategoriaProvider(id).future,
+      );
+      if (!context.mounted) return;
+
+      final confirmou = await showDialog<bool>(
+        context: context,
+        builder: (context) {
+          return ConfirmarExclusaoDialog(
+            nome: categoria.nome,
+            possuiLancamentos: possuiLancamentos,
+          );
+        },
+      );
+
+      if (confirmou != true) return;
+
+      if (possuiLancamentos) {
+        await repository.desativar(id);
+      } else {
+        await repository.excluir(id);
+      }
+
+      if (!context.mounted) return;
+
+      context.pop(); // para fechar o bottom sheet
+    } catch (e, stackStrace) {
+      debugPrint('Erro em executar a remoção/desativação: $e');
+      debugPrintStack(stackTrace: stackStrace);
+    }
+  }
+
+  Future<void> _solicitarEdicao(BuildContext context, int? id) async {
+    if (!context.mounted) return;
+
+    final editou = await context.pushNamed<bool>(
+      AppRotas.editarCategoria,
+      pathParameters: {'id': '$id'},
+    );
+
+    if (!context.mounted) return;
+
+    if (editou == true) {
+      showSnackBar('Categoria salva com sucesso.', context);
+    }
+  }
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final theme = Theme.of(context);
     final isDespesa = inicialCategoria?.tipo == 'DESPESA';
 
     final categoriasAsync = ref.watch(
-      categoriasPersonalizadasProvider(
-        isDespesa ? TipoLancamento.despesa : TipoLancamento.receita,
+      categoriasFiltradasProvider(
+        tipo: isDespesa ? TipoLancamento.despesa : TipoLancamento.receita,
       ),
     );
 
@@ -58,19 +118,29 @@ class CategoriaBottomSheet extends ConsumerWidget {
             spacing: 8,
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Container(
-                height: 45,
-                width: 45,
-                decoration: BoxDecoration(
-                  color: isDespesa ? AppColors.redLight : AppColors.greenLight,
-                  borderRadius: BorderRadius.circular(13),
-                ),
-                child: Icon(
-                  icone,
-                  color: isDespesa ? AppColors.red : AppColors.greennDark,
+              Flexible(
+                child: Container(
+                  height: 45,
+                  width: 45,
+                  decoration: BoxDecoration(
+                    color: isDespesa
+                        ? AppColors.redLight
+                        : AppColors.greenLight,
+                    borderRadius: BorderRadius.circular(13),
+                  ),
+                  child: Icon(
+                    icone,
+                    color: isDespesa ? AppColors.red : AppColors.green,
+                  ),
                 ),
               ),
-              Text(categoria.nome, style: theme.textTheme.labelLarge),
+              Flexible(
+                child: Text(
+                  categoria.nome,
+                  style: theme.textTheme.labelLarge,
+                  overflow: TextOverflow.clip,
+                ),
+              ),
             ],
           ),
           const SizedBox(height: 8),
@@ -93,20 +163,7 @@ class CategoriaBottomSheet extends ConsumerWidget {
                   'Editar categoria',
                   style: theme.textTheme.labelMedium,
                 ),
-                onTap: () async {
-                  if (!context.mounted) return;
-
-                  final editou = await context.pushNamed<bool>(
-                    AppRotas.editarCategoria,
-                    pathParameters: {'id': '${categoria.id}'},
-                  );
-
-                  if (!context.mounted) return;
-
-                  if (editou == true) {
-                    showSnackBar('Categoria salva com sucesso.', context);
-                  }
-                },
+                onTap: () => _solicitarEdicao(context, categoria.id),
               ),
               ListTile(
                 leading: const Icon(Icons.receipt_long_outlined),
@@ -126,20 +183,7 @@ class CategoriaBottomSheet extends ConsumerWidget {
                     color: AppColors.red,
                   ),
                 ),
-                onTap: () async {
-                  if (!context.mounted) return;
-
-                  final confirmou = await showDialog<bool>(
-                    context: context,
-                    builder: (context) {
-                      return ConfirmarExclusaoDialog(
-                        nome: categoria.nome,
-                      );
-                    },
-                  );
-
-                  if (confirmou == true) {}
-                },
+                onTap: () => _solicitarExclusao(context, ref, categoria),
               ),
             ],
           ),

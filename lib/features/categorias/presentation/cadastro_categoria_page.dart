@@ -12,6 +12,7 @@ import 'package:koru_finance/shared/custom_choice_chip.dart';
 import 'package:koru_finance/shared/custom_text_field.dart';
 import 'package:koru_finance/shared/enums/tipo_lancamento.dart';
 import 'package:koru_finance/shared/show_snackbar.dart';
+import 'package:koru_finance/shared/text_label.dart';
 
 class CadastroCategoria extends ConsumerStatefulWidget {
   final int? id;
@@ -26,8 +27,8 @@ class _CadastroCategoriaState extends ConsumerState<CadastroCategoria> {
 
   @override
   void initState() {
-    _nomeCategoriaCtrl.addListener(_onNomeChanged);
     super.initState();
+    _nomeCategoriaCtrl.addListener(_onNomeChanged);
   }
 
   void _onNomeChanged() {
@@ -114,7 +115,7 @@ class _CadastroCategoriaState extends ConsumerState<CadastroCategoria> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              _textLabel('Tipo'),
+              const TextLabel(label: 'Tipo'),
               const SizedBox(height: 16),
 
               _TipoSeletor(
@@ -123,7 +124,7 @@ class _CadastroCategoriaState extends ConsumerState<CadastroCategoria> {
               ),
               const SizedBox(height: 16),
 
-              _textLabel('Nome da Categoria'),
+              const TextLabel(label: 'Nome da Categoria'),
               const SizedBox(height: 16),
 
               CustomTextField(
@@ -132,7 +133,7 @@ class _CadastroCategoriaState extends ConsumerState<CadastroCategoria> {
               ),
               const SizedBox(height: 16),
 
-              _textLabel('Escolha um ícone'),
+              const TextLabel(label: 'Escolha um ícone'),
               const SizedBox(height: 16),
 
               IconeSeletorGrid(
@@ -143,7 +144,7 @@ class _CadastroCategoriaState extends ConsumerState<CadastroCategoria> {
                             : opcoesIconeCategoriaReceitas)
                         .toList(),
                 onSelected: controller.selecionarIcone,
-                activeColor: isDespesa ? AppColors.red : AppColors.greennDark,
+                activeColor: isDespesa ? AppColors.red : AppColors.green,
                 activeBackgroundColor: isDespesa
                     ? AppColors.redLight
                     : AppColors.greenLight,
@@ -161,22 +162,11 @@ class _CadastroCategoriaState extends ConsumerState<CadastroCategoria> {
             height: 48,
             child: ButtonAction(
               onSalvar: state.podeSalvar ? controller.salvarCategoria : null,
-              bgColor: isDespesa ? AppColors.red : AppColors.green,
+              bgColor: Theme.of(context).colorScheme.primary,
               texto: isNovo ? 'Salvar categoria' : 'Salvar alterações',
             ),
           ),
         ),
-      ),
-    );
-  }
-
-  Widget _textLabel(String label) {
-    return Text(
-      label,
-      style: const TextStyle(
-        color: Color(0xFF334155),
-        fontSize: 11,
-        fontWeight: FontWeight.w600,
       ),
     );
   }

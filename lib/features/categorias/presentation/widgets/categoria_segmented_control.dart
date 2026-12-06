@@ -26,6 +26,7 @@ class CategoriaSegmentedControl extends StatelessWidget {
         spacing: 4,
         children: TipoLancamento.values.map((option) {
           final bool isActive = option == selectedValue;
+          final bool isDespesa = selectedValue == TipoLancamento.despesa;
 
           return Expanded(
             child: GestureDetector(
@@ -35,7 +36,7 @@ class CategoriaSegmentedControl extends StatelessWidget {
                 alignment: Alignment.center,
                 duration: const Duration(milliseconds: 180),
                 curve: Curves.easeOut,
-                height: 36, 
+                height: 36,
                 decoration: BoxDecoration(
                   color: isActive ? Colors.white : Colors.transparent,
                   borderRadius: BorderRadius.circular(9),
@@ -55,7 +56,9 @@ class CategoriaSegmentedControl extends StatelessWidget {
                   option.label,
                   overflow: TextOverflow.ellipsis,
                   style: theme.textTheme.labelSmall?.copyWith(
-                    color: isActive ? AppColors.greennDark : AppColors.muted,
+                    color: isActive
+                        ? (isDespesa ? AppColors.red : AppColors.green)
+                        : AppColors.muted,
                     fontWeight: FontWeight.bold,
                   ),
                 ),

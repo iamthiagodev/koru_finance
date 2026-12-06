@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:koru_finance/features/categorias/application/categoria_providers.dart';
 import 'package:koru_finance/features/categorias/domain/categoria.dart';
 import 'package:koru_finance/features/categorias/presentation/cadastro_categoria_state.dart';
@@ -96,6 +97,28 @@ class CadastroCategoriaController extends _$CadastroCategoriaController {
         salvando: false,
         erroMensagem: 'Não foi possível salvar a categoria.',
       );
+    }
+  }
+
+  Future<void> desativarCategoria(int id) async {
+    final repository = ref.read(categoriasRepositoryProvider);
+
+    try {
+      await repository.excluir(id);
+    } catch (e, stackStrace) {
+      debugPrint('Erro ao excluir categoria: $e');
+      debugPrintStack(stackTrace: stackStrace);
+    }
+  }
+
+  Future<void> removerCategoria(int id) async {
+    final repository = ref.read(categoriasRepositoryProvider);
+
+    try {
+      await repository.excluir(id);
+    } catch (e, stackStrace) {
+      debugPrint('Erro ao excluir categoria: $e');
+      debugPrintStack(stackTrace: stackStrace);
     }
   }
 
