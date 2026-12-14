@@ -16,17 +16,6 @@ class CategoriasDao extends DatabaseAccessor<AppDatabase>
     with _$CategoriasDaoMixin {
   CategoriasDao(super.attachedDatabase);
 
-  Future<List<CategoriasTableData>> listarTodas() {
-    return select(categoriasTable).get();
-  }
-
-  Future<List<CategoriasTableData>> listarAtivas() {
-    return (select(categoriasTable)
-          ..where((c) => c.ativa.equals(true))
-          ..orderBy([(c) => OrderingTerm.asc(c.nome)]))
-        .get();
-  }
-
   Stream<List<CategoriasTableData>> watchPesquisarAtivas({
     required String termo,
   }) {

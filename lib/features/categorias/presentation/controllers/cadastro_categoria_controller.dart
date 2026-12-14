@@ -1,7 +1,9 @@
 import 'package:flutter/widgets.dart';
+import 'package:koru_finance/core/utils/tipo_lancamento_helper.dart';
 import 'package:koru_finance/features/categorias/application/categoria_providers.dart';
 import 'package:koru_finance/features/categorias/domain/categoria.dart';
-import 'package:koru_finance/features/categorias/presentation/cadastro_categoria_state.dart';
+import 'package:koru_finance/features/categorias/presentation/state/cadastro_categoria_form.dart';
+import 'package:koru_finance/features/categorias/presentation/state/cadastro_categoria_state.dart';
 import 'package:koru_finance/shared/enums/tipo_lancamento.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -19,16 +21,25 @@ class CadastroCategoriaController extends _$CadastroCategoriaController {
     return const CadastroCategoriaState();
   }
 
-  void alterarTipo(TipoLancamento novoTipo) {
-    state = state.copyWith(tipo: novoTipo, iconeKey: '', clearErro: true);
+  void alterarTipo(TipoLancamento value) {
+    state = state.copyWith(
+      form: state.form.copyWith(tipo: value),
+      clearErro: true,
+    );
   }
 
-  void alterarNome(String novoNome) {
-    state = state.copyWith(nome: novoNome, clearErro: true);
+  void alterarNome(String value) {
+    state = state.copyWith(
+      form: state.form.copyWith(nome: value),
+      clearErro: true,
+    );
   }
 
-  void selecionarIcone(String iconeKey) {
-    state = state.copyWith(iconeKey: iconeKey, clearErro: true);
+  void alterarIconKey(String value) {
+    state = state.copyWith(
+      form: state.form.copyWith(iconeKey: value),
+      clearErro: true,
+    );
   }
 
   void _carregarCategoria(int id) async {
@@ -43,7 +54,7 @@ class CadastroCategoriaController extends _$CadastroCategoriaController {
 
       if (categoria == null) {
         state = state.copyWith(
-          erroMensagem: 'Categoria não encontrada.',
+          erroMensagem: 'Não foi possível encontrar a categoria.',
           carregandoInicial: false,
         );
 
@@ -52,10 +63,12 @@ class CadastroCategoriaController extends _$CadastroCategoriaController {
 
       state = state.copyWith(
         id: categoria.id,
-        nome: categoria.nome,
-        tipo: _parseTipo(categoria.tipo),
+        form: CadastroCategoriaForm(
+          tipo: TipoLancamentoHelper.parseTipo(categoria.tipo),
+          nome: categoria.nome,
+          iconeKey: categoria.icone ?? '',
+        ),
         carregandoInicial: false,
-        iconeKey: categoria.icone,
       );
     } catch (_) {
       if (!ref.mounted) return;
@@ -68,7 +81,7 @@ class CadastroCategoriaController extends _$CadastroCategoriaController {
   }
 
   Future<void> salvarCategoria() async {
-    if (state.salvando && state.podeSalvar) return;
+    if (state.salvando) return;
 
     final repository = ref.read(categoriasRepositoryProvider);
 
@@ -82,9 +95,9 @@ class CadastroCategoriaController extends _$CadastroCategoriaController {
       await repository.salvar(
         Categoria(
           id: state.id,
-          nome: state.nome.trim(),
-          tipo: _extrairTipo(state.tipo),
-          icone: state.iconeKey,
+          nome: state.form.nome,
+          tipo: TipoLancamentoHelper.extrairTipo(state.form.tipo),
+          icone: state.form.iconeKey,
         ),
       );
 
@@ -117,21 +130,8 @@ class CadastroCategoriaController extends _$CadastroCategoriaController {
     try {
       await repository.excluir(id);
     } catch (e, stackStrace) {
-      debugPrint('Erro ao excluir categoria: $e');
+      debugPrint('Ocorreu um problema ao excluir categoria: $e');
       debugPrintStack(stackTrace: stackStrace);
-    }
-  }
-
-  TipoLancamento _parseTipo(String tipo) => tipo.toUpperCase() == 'RECEITA'
-      ? TipoLancamento.receita
-      : TipoLancamento.despesa;
-
-  String _extrairTipo(TipoLancamento tipo) {
-    switch (tipo) {
-      case TipoLancamento.despesa:
-        return 'DESPESA';
-      case TipoLancamento.receita:
-        return 'RECEITA';
     }
   }
 }

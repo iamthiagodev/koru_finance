@@ -9,6 +9,54 @@ part of 'lancamento_providers.dart';
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
 
+@ProviderFor(lancamentoRepository)
+final lancamentoRepositoryProvider = LancamentoRepositoryProvider._();
+
+final class LancamentoRepositoryProvider
+    extends
+        $FunctionalProvider<
+          LancamentoRepository,
+          LancamentoRepository,
+          LancamentoRepository
+        >
+    with $Provider<LancamentoRepository> {
+  LancamentoRepositoryProvider._()
+    : super(
+        from: null,
+        argument: null,
+        retry: null,
+        name: r'lancamentoRepositoryProvider',
+        isAutoDispose: true,
+        dependencies: null,
+        $allTransitiveDependencies: null,
+      );
+
+  @override
+  String debugGetCreateSourceHash() => _$lancamentoRepositoryHash();
+
+  @$internal
+  @override
+  $ProviderElement<LancamentoRepository> $createElement(
+    $ProviderPointer pointer,
+  ) => $ProviderElement(pointer);
+
+  @override
+  LancamentoRepository create(Ref ref) {
+    return lancamentoRepository(ref);
+  }
+
+  /// {@macro riverpod.override_with_value}
+  Override overrideWithValue(LancamentoRepository value) {
+    return $ProviderOverride(
+      origin: this,
+      providerOverride: $SyncValueProvider<LancamentoRepository>(value),
+    );
+  }
+}
+
+String _$lancamentoRepositoryHash() =>
+    r'b435290662df47c3d4c4cb50c723778eee036030';
+
 @ProviderFor(lancamentoPossuiCategoria)
 final lancamentoPossuiCategoriaProvider = LancamentoPossuiCategoriaFamily._();
 

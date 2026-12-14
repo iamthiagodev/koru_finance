@@ -80,6 +80,7 @@ class CategoriaBottomSheet extends ConsumerWidget {
 
     if (editou == true) {
       showSnackBar('Categoria salva com sucesso.', context);
+      context.pop();
     }
   }
 

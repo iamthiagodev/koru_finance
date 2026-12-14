@@ -11,6 +11,7 @@ import 'package:koru_finance/features/categorias/presentation/widgets/categoria_
 import 'package:koru_finance/features/categorias/presentation/widgets/categoria_segmented_control.dart';
 import 'package:koru_finance/features/categorias/presentation/constants/categorias_constants.dart';
 import 'package:koru_finance/shared/custom_app_bar.dart';
+import 'package:koru_finance/shared/custom_button_filled.dart';
 import 'package:koru_finance/shared/custom_search_bar.dart';
 import 'package:koru_finance/shared/dashed_border.dart';
 import 'package:koru_finance/shared/enums/tipo_lancamento.dart';
@@ -90,7 +91,7 @@ class _CategoriasPageState extends ConsumerState<CategoriasPage> {
   Widget build(BuildContext context) {
     final tipoSelecionado = ref.watch(tipoLancamentoControllerProvider);
     final isDespesa = tipoSelecionado == TipoLancamento.despesa;
-    
+
     final itens = isDespesa
         ? opcoesIconeCategoriaDespesa
         : opcoesIconeCategoriaReceitas;
@@ -115,20 +116,13 @@ class _CategoriasPageState extends ConsumerState<CategoriasPage> {
       appBar: CustomAppBar(
         title: 'Categorias',
         subtitle: 'Personalize sua organização',
-        action: IconButton.filled(
-          tooltip: 'Nova categoria',
-          icon: const Icon(Icons.add),
-          style: IconButton.styleFrom(
-            backgroundColor: Colors.white,
-            foregroundColor: Theme.of(context).colorScheme.primary,
-          ),
+        action: CustomButtonFilled(
+          tooltip: 'Nova Categoria',
           onPressed: () => _irParaNovaCategoria(context),
         ),
       ),
       body: GestureDetector(
-        onTap: () {
-          FocusScope.of(context).unfocus();
-        },
+        onTap: () => FocusScope.of(context).unfocus(),
         child: CustomScrollView(
           physics: const AlwaysScrollableScrollPhysics(),
           keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,

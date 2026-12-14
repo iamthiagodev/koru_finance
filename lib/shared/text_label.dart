@@ -8,9 +8,8 @@ class TextLabel extends StatelessWidget {
   Widget build(BuildContext context) {
     return Text(
       label,
-      style: const TextStyle(
-        color: Color(0xFF334155),
-        fontSize: 11,
+      style: Theme.of(context).textTheme.labelLarge?.copyWith(
+        color: const Color(0xFF334155),
         fontWeight: FontWeight.w600,
       ),
     );
