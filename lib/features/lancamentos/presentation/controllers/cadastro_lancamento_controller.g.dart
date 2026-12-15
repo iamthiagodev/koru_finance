@@ -65,7 +65,7 @@ final class CadastroLancamentoControllerProvider
 }
 
 String _$cadastroLancamentoControllerHash() =>
-    r'57ffde3b6959ede877d8d654fa47e6552ff31aa6';
+    r'1e97daed0757c16c4c411b1ae7af6f57d2ab30c8';
 
 final class CadastroLancamentoControllerFamily extends $Family
     with

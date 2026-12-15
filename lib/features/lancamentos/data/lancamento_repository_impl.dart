@@ -3,6 +3,7 @@ import 'package:koru_finance/core/database/database.dart';
 import 'package:koru_finance/core/exceptions/app_exception.dart';
 import 'package:koru_finance/features/lancamentos/data/lancamento_mapper.dart';
 import 'package:koru_finance/features/lancamentos/domain/lancamento.dart';
+import 'package:koru_finance/features/lancamentos/domain/lancamento_com_categoria.dart';
 import 'package:koru_finance/features/lancamentos/domain/lancamento_repository.dart';
 
 class LancamentoRepositoryImpl extends LancamentoRepository {
@@ -16,7 +17,7 @@ class LancamentoRepositoryImpl extends LancamentoRepository {
 
     if (id == null) {
       return _dao.inserir(
-        categoriaId: l.categoria,
+        categoriaId: l.categoriaId,
         descricao: l.descricao,
         tipo: l.tipo,
         valorCentavos: l.valorCentavos,
@@ -26,7 +27,7 @@ class LancamentoRepositoryImpl extends LancamentoRepository {
     }
     return _dao.atualizar(
       id: id,
-      categoriaId: l.categoria,
+      categoriaId: l.categoriaId,
       descricao: l.descricao,
       tipo: l.tipo,
       valorCentavos: l.valorCentavos,
@@ -49,10 +50,8 @@ class LancamentoRepositoryImpl extends LancamentoRepository {
   }
 
   @override
-  Stream<List<Lancamento>> watchPesquisarLancamentos(String termo) {
-    return _dao
-        .watchPesquisarLancamentos(termo: termo)
-        .map((t) => t.map((e) => e.toDomain()).toList());
+  Stream<List<LancamentoComCategoria>> watchPesquisarLancamentos(String termo) {
+    return _dao.watchPesquisarLancamentos(termo: termo);
   }
 
   Future<LancamentosTableData> _buscarLancamentoData(int id) async {

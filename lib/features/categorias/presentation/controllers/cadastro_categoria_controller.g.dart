@@ -62,7 +62,7 @@ final class CadastroCategoriaControllerProvider
 }
 
 String _$cadastroCategoriaControllerHash() =>
-    r'98bdacd50706d20c3a666fdde838178d12a24d2b';
+    r'0a1698797c88828ffe93906c02ebe9290c06e34e';
 
 final class CadastroCategoriaControllerFamily extends $Family
     with

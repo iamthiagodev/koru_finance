@@ -127,3 +127,85 @@ final class LancamentoPossuiCategoriaFamily extends $Family
   @override
   String toString() => r'lancamentoPossuiCategoriaProvider';
 }
+
+@ProviderFor(lancamentosFiltrados)
+final lancamentosFiltradosProvider = LancamentosFiltradosFamily._();
+
+final class LancamentosFiltradosProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<List<LancamentoComCategoria>>,
+          List<LancamentoComCategoria>,
+          Stream<List<LancamentoComCategoria>>
+        >
+    with
+        $FutureModifier<List<LancamentoComCategoria>>,
+        $StreamProvider<List<LancamentoComCategoria>> {
+  LancamentosFiltradosProvider._({
+    required LancamentosFiltradosFamily super.from,
+    required TipoLancamento? super.argument,
+  }) : super(
+         retry: null,
+         name: r'lancamentosFiltradosProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$lancamentosFiltradosHash();
+
+  @override
+  String toString() {
+    return r'lancamentosFiltradosProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $StreamProviderElement<List<LancamentoComCategoria>> $createElement(
+    $ProviderPointer pointer,
+  ) => $StreamProviderElement(pointer);
+
+  @override
+  Stream<List<LancamentoComCategoria>> create(Ref ref) {
+    final argument = this.argument as TipoLancamento?;
+    return lancamentosFiltrados(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is LancamentosFiltradosProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$lancamentosFiltradosHash() =>
+    r'f8513d0d73bffecdfd45e573c28548e205fdb3c4';
+
+final class LancamentosFiltradosFamily extends $Family
+    with
+        $FunctionalFamilyOverride<
+          Stream<List<LancamentoComCategoria>>,
+          TipoLancamento?
+        > {
+  LancamentosFiltradosFamily._()
+    : super(
+        retry: null,
+        name: r'lancamentosFiltradosProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  LancamentosFiltradosProvider call(TipoLancamento? tipo) =>
+      LancamentosFiltradosProvider._(argument: tipo, from: this);
+
+  @override
+  String toString() => r'lancamentosFiltradosProvider';
+}

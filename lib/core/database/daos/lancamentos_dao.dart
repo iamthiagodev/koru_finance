@@ -1,6 +1,8 @@
 import 'package:drift/drift.dart';
 import 'package:koru_finance/core/database/database.dart';
 import 'package:koru_finance/core/database/tables/lancamentos_table.dart';
+import 'package:koru_finance/features/lancamentos/domain/lancamento.dart';
+import 'package:koru_finance/features/lancamentos/domain/lancamento_com_categoria.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 part 'lancamentos_dao.g.dart';
@@ -23,18 +25,42 @@ class LancamentosDao extends DatabaseAccessor<AppDatabase>
     return (await query.get()).isNotEmpty;
   }
 
-  Stream<List<LancamentosTableData>> watchPesquisarLancamentos({
+  Stream<List<LancamentoComCategoria>> watchPesquisarLancamentos({
     required String termo,
   }) {
-    final query = select(lancamentosTable);
+    final texto = termo.trim();
+
+    final query = select(lancamentosTable).join([
+      innerJoin(
+        categoriasTable,
+        categoriasTable.id.equalsExp(lancamentosTable.categoriaId),
+      ),
+    ]);
 
     if (termo.isNotEmpty) {
-      query.where((t) => t.descricao.like('%${termo.trim()}%'));
+      query.where(lancamentosTable.descricao.like('%$texto%'));
     }
 
-    query.orderBy([(t) => OrderingTerm.desc(t.data)]);
+    query.orderBy([OrderingTerm.desc(lancamentosTable.data)]);
 
-    return query.watch();
+    return query.watch().map(
+      (rows) => rows.map((row) {
+        final l = row.readTable(lancamentosTable);
+        final c = row.readTable(categoriasTable);
+
+        return LancamentoComCategoria(
+          lancamento: Lancamento(
+            descricao: l.descricao,
+            tipo: l.tipo,
+            categoriaId: l.categoriaId,
+            valorCentavos: l.valorCentavos,
+            data: DateTime.parse(l.data),
+          ),
+          categoriaNome: c.nome,
+          categoriaIcone: c.icone,
+        );
+      }).toList(),
+    );
   }
 
   Future<LancamentosTableData?> buscarPorId(int id) {

@@ -7,7 +7,7 @@ extension LancamentoMapper on LancamentosTableData {
       id: id,
       descricao: descricao,
       tipo: tipo,
-      categoria: categoriaId,
+      categoriaId: categoriaId,
       valorCentavos: valorCentavos,
       data: DateTime.parse(data),
       observacao: observacao,

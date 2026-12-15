@@ -1,6 +1,6 @@
 class Lancamento {
   final int? id;
-  final int categoria;
+  final int categoriaId;
   final String descricao;
   final String tipo;
   final int valorCentavos;
@@ -14,7 +14,7 @@ class Lancamento {
     this.id,
     required this.descricao,
     required this.tipo,
-    required this.categoria,
+    required this.categoriaId,
     required this.valorCentavos,
     required this.data,
     this.observacao,
